@@ -327,23 +327,27 @@ def solve(data):
 
 def main():
     import os
+    # The grader mounts the case at /input and collects /output; the
+    # local process driver points these variables at its own directories.
+    input_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     try:
-        name = os.listdir("/input")[0]
+        name = os.listdir(input_dir)[0]
     except (FileNotFoundError, IndexError):
-        # Local fallback only; the grader always mounts /input.
+        # Local fallback only; the grader always provides the case file.
         import sys
         data = list(map(int, sys.stdin.buffer.read().split()))
         sys.stdout.write("\n".join(map(str, solve(data))) + "\n")
         return
-    with open("/input/" + name, "rb") as handle:
+    with open(input_dir + "/" + name, "rb") as handle:
         data = list(map(int, handle.read().split()))
     output = "\n".join(map(str, solve(data))) + "\n"
     try:
-        with open("/output/" + name[:-2] + "out", "w") as handle:
+        with open(output_dir + "/" + name[:-2] + "out", "w") as handle:
             handle.write(output)
     except FileNotFoundError:
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/" + name[:-2] + "out", "w") as handle:
+        os.makedirs(output_dir, exist_ok=True)
+        with open(output_dir + "/" + name[:-2] + "out", "w") as handle:
             handle.write(output)
 
 
